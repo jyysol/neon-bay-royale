@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEON BAY ROYALE</title>
+<style>
+  :root {
+    --ink: #070617;
+    --cyan: #33f4ff;
+    --magenta: #ff3ecb;
+    --violet: #b45cff;
+    --yellow: #ffdb4d;
+    --danger: #ff4d6d;
+    --paper: #eaf6ff;
+    --panel: rgba(9, 8, 28, .78);
+    --line: rgba(118, 214, 255, .28);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); color: var(--paper); font-family: "Trebuchet MS", "Arial Narrow", sans-serif; }
+  #app { position: fixed; inset: 0; }
+  #scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; }
+  .hidden { display: none !important; }
+
+  /* ---------- HUD ---------- */
+  #hud { position: absolute; inset: 0; pointer-events: none; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
+  .panel { background: var(--panel); border: 1px solid var(--line); box-shadow: 0 0 24px rgba(72, 224, 255, .10), inset 0 0 18px rgba(72, 224, 255, .05); backdrop-filter: blur(6px); }
+  #topLeft { position: absolute; top: 18px; left: 18px; padding: 12px 16px 12px 14px; min-width: 236px; border-radius: 4px; }
+  #brand { font-family: "Arial Black", Impact, sans-serif; font-size: 21px; line-height: 1; letter-spacing: .02em; color: #fff; text-shadow: 0 0 12px var(--magenta), 0 0 26px rgba(255, 62, 203, .45); }
+  #brand small { display: block; font-family: "Trebuchet MS", sans-serif; font-size: 9px; letter-spacing: .34em; color: var(--cyan); margin-top: 4px; text-shadow: none; }
+  .stat { display: flex; align-items: center; gap: 8px; margin-top: 7px; color: #b9d7ea; }
+  .stat b { color: #fff; font-weight: 700; }
+  #hearts { display: flex; gap: 2px; margin-top: 8px; }
+  .heart { width: 13px; height: 12px; background: #3a2440; clip-path: polygon(50% 100%, 0 45%, 0 18%, 22% 0, 50% 16%, 78% 0, 100% 18%, 100% 45%); }
+  .heart.on { background: var(--danger); box-shadow: 0 0 8px rgba(255, 77, 109, .8); }
+  .heart.half { background: linear-gradient(90deg, var(--danger) 50%, #3a2440 50%); }
+  #wantedRow { margin-top: 8px; display: flex; align-items: center; gap: 6px; color: #8fa9bf; }
+  #wantedStars { display: flex; gap: 3px; }
+  .wstar { color: #46355e; font-size: 15px; line-height: 1; }
+  .wstar.on { color: var(--yellow); text-shadow: 0 0 10px rgba(255, 219, 77, .9); }
+  #scoreLine { color: var(--cyan); }
+
+  #topCenter { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); padding: 10px 20px; border-radius: 4px; text-align: center; min-width: 250px; }
+  #stormLabel { font-size: 10px; letter-spacing: .3em; color: var(--violet); }
+  #stormClock { font-family: "Arial Black", Impact, sans-serif; font-size: 25px; letter-spacing: .04em; color: #fff; text-shadow: 0 0 14px rgba(180, 92, 255, .9); }
+  #stormClock.danger { color: #ff9bff; animation: pulse .55s infinite alternate; }
+  #zoneRow { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 3px; color: #9fb8ca; font-size: 11px; }
+  #zoneArrow { display: inline-block; color: var(--cyan); font-size: 15px; transform-origin: 50% 50%; }
+  #stormWarn { margin-top: 5px; font-size: 10px; letter-spacing: .22em; color: var(--danger); text-shadow: 0 0 10px rgba(255, 77, 109, .8); animation: pulse .5s infinite alternate; }
+
+  #topRight { position: absolute; top: 18px; right: 18px; padding: 8px; border-radius: 4px; }
+  #minimap { display: block; width: 152px; height: 152px; image-rendering: pixelated; }
+  #rivalsLine { text-align: center; margin-top: 5px; color: #9fb8ca; font-size: 10px; letter-spacing: .18em; }
+
+  #crosshair { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; transform: translate(-50%, -50%); }
+  #crosshair::before, #crosshair::after { content: ""; position: absolute; background: #eaffff; box-shadow: 0 0 6px var(--cyan); }
+  #crosshair::before { left: 10px; top: 0; width: 2px; height: 22px; }
+  #crosshair::after { top: 10px; left: 0; height: 2px; width: 22px; }
+  #mineBar { position: absolute; left: 50%; top: calc(50% + 24px); width: 86px; height: 5px; transform: translateX(-50%); background: rgba(0,0,0,.5); border: 1px solid var(--line); }
+  #mineFill { height: 100%; width: 0%; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+  #targetName { position: absolute; left: 50%; top: calc(50% + 36px); transform: translateX(-50%); font-size: 10px; letter-spacing: .2em; color: #cfefff; text-shadow: 0 0 8px #000; }
+
+  #hotbar { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 5px; }
+  .slot { width: 78px; height: 76px; border-radius: 3px; border: 1px solid rgba(140, 190, 220, .22); background: rgba(7, 6, 20, .82); display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; box-shadow: inset 0 0 12px rgba(0,0,0,.6); }
+  .slot.sel { border-color: var(--cyan); box-shadow: 0 0 16px rgba(51, 244, 255, .55), inset 0 0 14px rgba(51, 244, 255, .15); }
+  .slot .swatch { width: 32px; height: 32px; border: 1px solid rgba(255,255,255,.22); box-shadow: 0 0 10px rgba(0,0,0,.5); }
+  .slot .nm { font-size: 8px; letter-spacing: .08em; margin-top: 5px; color: #a9c7d8; }
+  .slot .ct { position: absolute; right: 6px; bottom: 4px; font-family: "Arial Black", Impact, sans-serif; font-size: 13px; color: #fff; text-shadow: 0 1px 3px #000; }
+  .slot .key { position: absolute; left: 5px; top: 3px; font-size: 9px; color: #6f8aa0; }
+
+  #hint { position: absolute; right: 18px; bottom: 20px; font-size: 9px; letter-spacing: .16em; color: #7f98ab; text-align: right; line-height: 1.8; }
+
+  #feed { position: absolute; left: 18px; bottom: 22px; width: 300px; display: flex; flex-direction: column; gap: 4px; }
+  .feedLine { font-size: 10px; letter-spacing: .1em; color: #c9dcea; background: rgba(5, 4, 16, .62); border-left: 2px solid var(--magenta); padding: 4px 8px; opacity: 0; transform: translateX(-8px); transition: .25s; }
+  .feedLine.show { opacity: 1; transform: none; }
+  #toast { position: absolute; left: 50%; bottom: 112px; transform: translateX(-50%); font-family: "Arial Black", Impact, sans-serif; font-size: 18px; letter-spacing: .08em; color: #fff; text-shadow: 0 0 14px var(--magenta); opacity: 0; transition: opacity .25s; text-align: center; }
+  #toast.show { opacity: 1; }
+
+  #vignette { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s; box-shadow: inset 0 0 140px 40px rgba(180, 92, 255, .75); }
+  #hurtFlash { position: absolute; inset: 0; pointer-events: none; opacity: 0; box-shadow: inset 0 0 150px 50px rgba(255, 40, 80, .85); }
+
+  /* ---------- overlays ---------- */
+  .overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 45%, rgba(20, 8, 48, .5), rgba(4, 3, 14, .93) 72%); pointer-events: auto; }
+  #title { background: linear-gradient(180deg, rgba(4,3,14,.55) 0%, rgba(5,3,18,.2) 40%, rgba(5,3,18,.9) 100%); align-items: flex-start; }
+  .titleWrap { width: min(920px, 92vw); margin-top: 7vh; text-align: center; }
+  .eyebrow { font-size: 11px; letter-spacing: .62em; color: var(--cyan); text-transform: uppercase; text-shadow: 0 0 14px rgba(51,244,255,.7); }
+  h1.big { margin: 12px 0 0; font-family: "Arial Black", Impact, sans-serif; font-size: clamp(54px, 9vw, 104px); line-height: .86; letter-spacing: -.015em; text-transform: uppercase; color: #fff; text-shadow: 0 0 18px rgba(255, 62, 203, .85), 0 0 60px rgba(180, 92, 255, .75), 6px 6px 0 rgba(20, 8, 52, .85); }
+  h1.big .thin { display: block; color: var(--cyan); font-size: .48em; letter-spacing: .32em; text-shadow: 0 0 20px rgba(51,244,255,.9); margin-top: 10px; }
+  .tagline { margin: 18px auto 0; font-size: 13px; letter-spacing: .34em; color: #d9c8ff; text-transform: uppercase; }
+  .howto { margin: 30px auto 0; width: min(690px, 90vw); display: grid; grid-template-columns: 1fr 1fr; gap: 8px 26px; padding: 18px 24px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: rgba(6, 5, 20, .55); text-align: left; font-size: 11px; letter-spacing: .08em; color: #b9cfe0; line-height: 1.55; text-transform: none; }
+  .howto b { color: #fff; letter-spacing: .12em; }
+  .howto .k { display: inline-block; min-width: 18px; padding: 1px 5px; margin-right: 4px; border: 1px solid var(--line); color: var(--cyan); font-size: 10px; text-align: center; }
+  .playRow { margin-top: 30px; }
+  .btn { pointer-events: auto; cursor: pointer; border: 1px solid var(--cyan); background: linear-gradient(180deg, rgba(51,244,255,.26), rgba(51,244,255,.08)); color: #fff; padding: 15px 52px; font-family: "Arial Black", Impact, sans-serif; font-size: 21px; letter-spacing: .16em; text-transform: uppercase; box-shadow: 0 0 26px rgba(51, 244, 255, .4), inset 0 0 18px rgba(51, 244, 255, .12); transition: transform .12s, box-shadow .12s; }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 0 40px rgba(51, 244, 255, .7), inset 0 0 22px rgba(51, 244, 255, .2); }
+  .btn.magenta { border-color: var(--magenta); background: linear-gradient(180deg, rgba(255,62,203,.24), rgba(255,62,203,.07)); box-shadow: 0 0 26px rgba(255, 62, 203, .4); }
+  .smallNote { margin-top: 13px; font-size: 9px; letter-spacing: .24em; color: #6e89a1; text-transform: uppercase; }
+
+  .card { width: min(520px, 90vw); padding: 38px 42px; text-align: center; background: rgba(8, 6, 24, .92); border: 1px solid var(--line); box-shadow: 0 0 60px rgba(120, 60, 255, .25); }
+  .card h2 { margin: 0; font-family: "Arial Black", Impact, sans-serif; font-size: 42px; letter-spacing: .02em; text-transform: uppercase; color: #fff; text-shadow: 0 0 22px var(--magenta); }
+  .card h2.win { text-shadow: 0 0 22px var(--cyan); color: var(--cyan); }
+  .card p { color: #a9c3d6; font-size: 12px; letter-spacing: .13em; line-height: 1.8; text-transform: uppercase; }
+  .readout { display: flex; justify-content: center; gap: 28px; margin: 22px 0 26px; }
+  .readout div { text-align: center; }
+  .readout .v { font-family: "Arial Black", Impact, sans-serif; font-size: 28px; color: #fff; }
+  .readout .l { font-size: 9px; letter-spacing: .2em; color: #7f98ab; margin-top: 3px; }
+  .cause { color: var(--danger); font-size: 11px; letter-spacing: .2em; }
+
+  @keyframes pulse { from { opacity: .55; } to { opacity: 1; } }
+  @media (max-width: 880px) { #hint, #feed { display: none; } .howto { grid-template-columns: 1fr; } }
+</style>
+<script type="importmap">
+  { "imports": { "three": "./vendor/three.module.min.js" } }
+</script>
+</head>
+<body>
+<div id="app">
+  <canvas id="scene" aria-label="Neon Bay Royale voxel city battle royale"></canvas>
+
+  <div id="vignette"></div>
+  <div id="hurtFlash"></div>
+
+  <div id="hud" class="hidden">
+    <div id="topLeft" class="panel">
+      <div id="brand">NEON BAY<small>ROYALE / NIGHT SHIFT</small></div>
+      <div id="hearts"></div>
+      <div class="stat"><span>STARS</span><b id="starCount">0 / 12</b><span id="rivalsStars" style="margin-left:auto;color:#c084fc">RIVALS 0</span></div>
+      <div class="stat"><span>SCORE</span><b id="score">000000</b></div>
+      <div id="wantedRow"><span>WANTED</span><span id="wantedStars"></span></div>
+    </div>
+
+    <div id="topCenter" class="panel">
+      <div id="stormLabel">STORM COLLAPSE</div>
+      <div id="stormClock">0:45</div>
+      <div id="zoneRow"><span id="zoneArrow">&#8593;</span><span id="zoneDistance">ZONE 0m</span></div>
+      <div id="stormWarn" class="hidden">OUTSIDE SAFE ZONE</div>
+    </div>
+
+    <div id="topRight" class="panel">
+      <canvas id="minimap" width="152" height="152"></canvas>
+      <div id="rivalsLine">RIVALS 8</div>
+    </div>
+
+    <div id="crosshair"></div>
+    <div id="mineBar"><div id="mineFill"></div></div>
+    <div id="targetName"></div>
+
+    <div id="hotbar"></div>
+    <div id="hint">WASD MOVE &nbsp; SPACE JUMP &nbsp; SHIFT SPRINT<br>LMB MINE &nbsp; RMB PLACE &nbsp; E LOOT &nbsp; 1-6 SELECT<br>ESC / P PAUSE</div>
+    <div id="feed"></div>
+    <div id="toast"></div>
+  </div>
+
+  <div id="title" class="overlay">
+    <div class="titleWrap">
+      <div class="eyebrow">A voxel battle royale on the neon coast</div>
+      <h1 class="big">NEON BAY<span class="thin">ROYALE</span></h1>
+      <div class="tagline">Mine the city. Build your escape. Outrun the storm.</div>
+      <div class="howto">
+        <div><b>THE RUN:</b> loot 12 Neon Stars from glowing chests before eight rival scavengers and the shrinking storm take them.</div>
+        <div><b>THE STORM:</b> the purple wall closes every 45 seconds. Outside it, your health drains. Watch the minimap.</div>
+        <div><b>THE HEAT:</b> mining buildings and opening chests raises your Wanted level. Guards spawn, chase and hit harder.</div>
+        <div><b>THE BAY:</b> everything is blocks. Break it, bridge it, tower it. Falling off the bay is a one-way trip.</div>
+        <div><span class="k">WASD</span> move <span class="k">SHIFT</span> sprint <span class="k">SPACE</span> jump<br><span class="k">LMB</span> hold to mine <span class="k">RMB</span> place block</div>
+        <div><span class="k">E</span> open chest <span class="k">1-6</span> hotbar<br><span class="k">ESC</span> pause <span class="k">R</span> restart after a fall</div>
+      </div>
+      <div class="playRow"><button id="playBtn" class="btn">Enter the Bay</button></div>
+      <div class="smallNote">WASD to move &middot; mouse to look &middot; click to lock the pointer</div>
+    </div>
+  </div>
+
+  <div id="pause" class="overlay hidden">
+    <div class="card">
+      <h2>Paused</h2>
+      <p>The storm waits for no one.<br>Step back in when you are ready.</p>
+      <div class="readout">
+        <div><div class="v" id="pauseStars">0</div><div class="l">Stars</div></div>
+        <div><div class="v" id="pauseScore">0</div><div class="l">Score</div></div>
+      </div>
+      <button id="resumeBtn" class="btn">Resume</button>
+      <div class="smallNote">ESC or P to resume</div>
+    </div>
+  </div>
+
+  <div id="over" class="overlay hidden">
+    <div class="card">
+      <h2 id="overTitle">Game Over</h2>
+      <p id="overCause" class="cause">The bay swallowed you.</p>
+      <div class="readout">
+        <div><div class="v" id="overStars">0</div><div class="l">Stars</div></div>
+        <div><div class="v" id="overScore">0</div><div class="l">Score</div></div>
+        <div><div class="v" id="overTime">0:00</div><div class="l">Time</div></div>
+      </div>
+      <button id="againBtn" class="btn magenta">Restart</button>
+      <div class="smallNote">or press R</div>
+    </div>
+  </div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

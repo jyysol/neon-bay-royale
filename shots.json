@@ -1,0 +1,25 @@
+{
+  "cover": "screenshots/01-title.jpg",
+  "scenes": [
+    {
+      "file": "screenshots/01-title.jpg",
+      "url": "?shot=start&seed=7",
+      "caption": "Title screen: the neon skyline behind the run rules."
+    },
+    {
+      "file": "screenshots/02-storm-run.jpg",
+      "url": "?shot=play&seed=7",
+      "caption": "Caught outside the collapsing storm on the east avenue, wanted and low on health."
+    },
+    {
+      "file": "screenshots/03-neon-arch.jpg",
+      "url": "?shot=build&seed=7",
+      "caption": "A player-built neon arch across the avenue, with mined blocks in the hotbar."
+    },
+    {
+      "file": "screenshots/04-bay-champion.jpg",
+      "url": "?shot=end&seed=7",
+      "caption": "Twelve Neon Stars collected: Bay Champion."
+    }
+  ]
+}
