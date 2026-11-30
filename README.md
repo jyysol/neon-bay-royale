@@ -1,3 +1,24 @@
+[
+make.fun
+
+make-minecraft-01.svg
+
+](https://make.fun/bounty/make-minecraft-01?utm_source=github&utm_medium=readme&utm_campaign=make-minecraft-01)
+[
+
+make.fun
+
+rank.svg
+
+](https://make.fun/bounty/make-minecraft-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=make-minecraft-01)
+[
+
+make.fun
+
+reward.svg
+
+](https://make.fun/bounty/make-minecraft-01?utm_source=github&utm_medium=readme&utm_campaign=make-minecraft-01)
+
 # Neon Bay Royale
 
 A first-person voxel battle royale on a neon-lit coast. Mine the city, build your escape,
